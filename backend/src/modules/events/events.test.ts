@@ -107,7 +107,7 @@ describe("Events — admin CRUD", () => {
 
   it("409 — duplicate eventCode on update", async () => {
     const token = await registerAndLogin("admin@example.com", "Admin", "admin");
-    const e1 = await request(app).post("/api/events").set("Authorization", `Bearer ${token}`).send({
+    await request(app).post("/api/events").set("Authorization", `Bearer ${token}`).send({
       eventCode: "EVT001", name: "A", venue: "V", category: "concert", dateTime: futureISO(), price: 100, seatsAvailable: 10
     });
     const e2 = await request(app).post("/api/events").set("Authorization", `Bearer ${token}`).send({
