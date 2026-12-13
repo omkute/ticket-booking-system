@@ -48,6 +48,17 @@ describe("Account demo access", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid credentials");
   });
 
+  it("clears a previous login error when retrying with a demo account", async () => {
+    vi.mocked(api.post)
+      .mockRejectedValueOnce({ response: { data: { error: "Invalid credentials" } } })
+      .mockResolvedValueOnce({ data: { token: "t", user: { id: "1", email: "admin@example.com", name: "Admin", role: "admin" } } });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Log in as demo user" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid credentials");
+    fireEvent.click(screen.getByRole("button", { name: "Log in as demo admin" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  });
+
   it("does not offer demo access on the register page", () => {
     renderPage(true);
     expect(screen.queryByRole("button", { name: /demo/ })).toBeNull();
