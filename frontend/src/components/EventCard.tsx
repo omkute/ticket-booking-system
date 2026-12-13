@@ -53,7 +53,7 @@ export default function EventCard({ event, onBooked }: { event: Event; onBooked:
         </span>
         {soldOut && (
           <span className="absolute right-4 top-4 rounded-full bg-red-500/90 px-3 py-1 text-xs font-semibold text-white">
-            Sold out
+            Sold Out
           </span>
         )}
         <div className="absolute bottom-3 left-4 text-white">
