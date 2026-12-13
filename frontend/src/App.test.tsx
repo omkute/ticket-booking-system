@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import App from "./App";
 
@@ -10,8 +10,10 @@ describe("App", () => {
     expect(screen.getByText("TicketBooking")).toBeInTheDocument();
   });
 
-  it("book button disabled when sold out logic", () => {
-    // This is a placeholder for EventCard disabled test — we test via isolated component later
-    expect(true).toBe(true);
+  it("takes guests to the login form before fetching protected events", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "Login" }));
+    expect(await screen.findByLabelText("Email")).toBeRequired();
+    expect(screen.getByLabelText("Password")).toBeRequired();
   });
 });
