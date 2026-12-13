@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import MyBookings from "./MyBookings";
 
@@ -33,4 +33,24 @@ describe("MyBookings cancel disabled logic", () => {
     render(<MyBookings />);
     expect(await screen.findByText("No bookings yet.")).toBeInTheDocument();
   });
+});
+
+it("only cancels after confirming the selected booking in the app", async () => {
+  const booking = { id: "b4", tickets: 2, totalPrice: "500", status: "confirmed",
+    eventName: "Jazz Evening", bookedAt: new Date().toISOString(),
+    eventDateTime: new Date(Date.now() + 86400000).toISOString() };
+  vi.mocked(api.get).mockResolvedValueOnce({ data: [booking] })
+    .mockResolvedValueOnce({ data: [{ ...booking, status: "cancelled" }] });
+  vi.mocked(api.post).mockResolvedValueOnce({ data: {} });
+  render(<MyBookings />);
+  fireEvent.click(await screen.findByText("Cancel"));
+  expect(screen.getByRole("dialog", { name: "Cancel this booking?" })).toHaveTextContent("Jazz Evening");
+  fireEvent.click(screen.getByText("Keep booking"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(api.post).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Cancel"));
+  fireEvent.click(screen.getByText("Cancel booking"));
+  expect(await screen.findByText("Booking cancelled")).toBeVisible();
+  expect(api.post).toHaveBeenCalledWith("/api/bookings/b4/cancel");
+  expect(api.post).toHaveBeenCalledTimes(1);
 });
