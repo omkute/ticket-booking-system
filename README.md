@@ -36,6 +36,7 @@ docker compose up -d postgres
 # wait for healthy: pg_isready -h localhost -p 5434 -U postgres
 npm ci
 npm run migrate   # creates users, events, bookings
+npm run seed       # optional demo data: 2 logins + 5 events (deletes existing rows first)
 npm run dev       # http://localhost:4000
 ```
 
@@ -192,7 +193,7 @@ Deploy the backend and frontend as two independent Vercel projects from the same
 1. In both Vercel projects, leave **Override** switched **off** for Install Command, Build Command, and Output Directory so each preset uses the subfolder's own `package.json` and `package-lock.json`.
 2. Provision hosted PostgreSQL and set `DATABASE_URL` (prefer a pooled URL) and a strong random `JWT_SECRET` in the **`backend`** Vercel project. [backend/src/app.ts](backend/src/app.ts) exports the Express app as default for Vercel's Express preset.
 3. Set `VITE_API_URL` in the **`ticket-booking-system-frontend`** Vercel project to the deployed backend URL (do not hardcode it in source; [frontend/src/api/client.ts](frontend/src/api/client.ts) falls back to `http://localhost:4000` locally).
-4. From a trusted shell with the production `DATABASE_URL`, run `npm ci --prefix backend` and `npm run migrate --prefix backend` before first use and whenever the schema changes.
+4. From a trusted shell with the production `DATABASE_URL`, run `npm ci --prefix backend` and `npm run migrate --prefix backend` before first use and whenever the schema changes. To load the demo logins and events, run `npm run seed --prefix backend` the same way; the seed deletes every existing booking, event and user first, so do not run it against a database with real data.
 5. Keep access restricted until public registration can no longer assign admin privileges.
 6. Redeploy both projects, then verify `https://<backend-project>.vercel.app/api/health` returns `{"status":"ok"}` and the frontend can register/log in against the backend.
 
