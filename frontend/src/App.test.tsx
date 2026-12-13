@@ -7,7 +7,7 @@ vi.mock("./api/client", () => ({ api: { get: vi.fn().mockResolvedValue({ data: [
 describe("App", () => {
   it("renders TicketBooking nav", () => {
     render(<App />);
-    expect(screen.getByText("TicketBooking")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "TicketBooking" })).toBeInTheDocument();
   });
 
   it("takes guests to the login form before fetching protected events", async () => {

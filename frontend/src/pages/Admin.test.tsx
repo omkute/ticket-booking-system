@@ -18,6 +18,7 @@ it("adds seats from the dashboard and refreshes availability", async () => {
   vi.mocked(api.get).mockResolvedValueOnce({ data: [{ id: "42", category: "concert", name: "Duet", dateTime: "2035-01-01", seatsAvailable: 4 }] });
   vi.mocked(api.post).mockResolvedValueOnce({ data: { seatsAvailable: 7 } });
   render(<Admin />);
+  vi.mocked(api.get).mockResolvedValueOnce({ data: [{ id: "42", category: "concert", name: "Duet", dateTime: "2035-01-01", seatsAvailable: 7 }] });
   fireEvent.click(await screen.findByText("Add seats"));
   fireEvent.change(screen.getByLabelText("Seats to add"), { target: { value: "3" } });
   fireEvent.click(screen.getByText("Save"));
