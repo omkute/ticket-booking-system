@@ -75,7 +75,7 @@ describe("Bookings — book, add-seats, history, cancel, concurrency", () => {
   });
 
   it("400 — cannot book past event", async () => {
-    const adminToken = await registerAndLogin("admin@example.com", "Admin", "admin");
+    await registerAndLogin("admin@example.com", "Admin", "admin");
     const userToken = await registerAndLogin("user@example.com", "User");
     const pastDate = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     await pool.query(
