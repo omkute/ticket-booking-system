@@ -5,6 +5,8 @@ export default defineConfig({
     globals: true,
     environment: "node",
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
-    coverage: { provider: "v8", reportsDirectory: "coverage" }
+    coverage: { provider: "v8", reportsDirectory: "coverage" },
+    fileParallelism: false,
+    sequence: { concurrent: false }
   }
 });

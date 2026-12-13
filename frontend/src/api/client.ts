@@ -1,0 +1,12 @@
+import axios from "axios";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const API_URL = (import.meta as unknown as { env: Record<string, string> }).env?.VITE_API_URL || "http://localhost:4000";
+
+export const api = axios.create({ baseURL: API_URL });
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
