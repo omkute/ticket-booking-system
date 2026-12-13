@@ -53,8 +53,9 @@ export default function MyBookings() {
   }
 
   return (
-    <div className="p-4 max-w-4xl mx-auto">
-      <h2 className="text-2xl font-bold mb-4">My Bookings</h2>
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white p-4">
+      <div className="mx-auto max-w-4xl">
+        <h2 className="mb-4 text-3xl font-bold tracking-tight text-slate-900">My Bookings</h2>
       {error && <p className="text-red-600 text-sm mb-3 bg-red-50 border border-red-200 px-3 py-2 rounded" role="alert">{error}</p>}
       {loading && <p className="text-gray-500">Loading bookings…</p>}
       {!loading && bookings.length === 0 && !error && <p className="text-gray-500">No bookings yet.</p>}
@@ -63,7 +64,7 @@ export default function MyBookings() {
           {bookings.map((b) => {
             const cancelDisabled = !canCancel(b) || cancelling === b.id;
             return (
-              <div key={b.id} className="border p-3 rounded bg-white flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 shadow-sm">
+              <div key={b.id} className="flex flex-col gap-2 rounded-3xl bg-white p-4 shadow-md ring-1 ring-slate-100 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <p className="font-medium truncate">Booking {b.id.slice(0, 8)} • {b.tickets} tickets • ₹{b.totalPrice} {b.eventName ? `• ${b.eventName}` : ""}</p>
                   <p className="text-sm text-gray-500">{b.status} • {new Date(b.bookedAt).toLocaleString()} {b.eventDateTime ? `• Event: ${new Date(b.eventDateTime).toLocaleString()}` : ""}</p>
@@ -85,6 +86,7 @@ export default function MyBookings() {
           })}
         </div>
       )}
+      </div>
     </div>
   );
 }
