@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+prompts/*.pdf
+.DS_Store
+*.log
+.vscode/
+.idea/
+tmp/
