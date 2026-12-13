@@ -97,16 +97,16 @@ middleware: auth (JWT), requireAdmin, errorHandler, validation (zod)
 **Frontend SPA (React + Vite + Tailwind):**
 - `api/client.ts` — axios with JWT interceptor
 - `auth/AuthContext.tsx` — token/user in localStorage
-- `pages/Login, Register, Events (SearchBar + EventCard), MyBookings, Admin`
+- `pages/Account (login and registration), Events (SearchBar + EventCard), MyBookings, Admin`
 - `components/EventCard` — Book shows ₹price + Seats, disabled if `soldOut || past` (RTL tested)
 - `pages/Admin` — Add + Edit modal (PUT /api/events/:id) + Delete + Add-seats, loading/error/empty states
 - `pages/MyBookings` — Cancel disabled unless `confirmed && eventDate > now` (spec), joined with events
-- `pages/Events` — loading/error/empty, responsive grid `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`
-- `App.tsx` — BrowserRouter, Nav, Protected routes, responsive `flex-wrap`
+- `pages/Events` — loading/error/empty, category shortcuts, date and price filters, one column on mobile and two on desktop
+- `App.tsx` — BrowserRouter, role-aware routes and bottom navigation on mobile
 
 ## Screenshots
 
-Local run on `http://localhost:5173` + `http://localhost:4000`:
+Chromium captures from the production frontend build with a local API and sample events in PostgreSQL.
 
 | Route | Screenshot |
 |-------|------------|
@@ -114,12 +114,14 @@ Local run on `http://localhost:5173` + `http://localhost:4000`:
 | `/login` — Login form | ![Login](docs/screenshots/login.png) |
 | `/bookings` — My Bookings with Cancel (disabled if past/cancelled) | ![MyBookings](docs/screenshots/bookings.png) |
 | `/admin` — Add / Edit modal / Delete / Add seats (admin) | ![Admin](docs/screenshots/admin.png) |
+| Mobile discovery | ![Mobile events](docs/screenshots/mobile.png) |
+| Mobile admin editor | ![Mobile edit form](docs/screenshots/editor.png) |
 
-> Placeholders generated via `docs/screenshots/*.png` (1200×750). Replace with live captures via Playwright if you run the stack locally.
+The four illustrations identify event categories. The backend supplies event details, prices and seat counts.
 
 ## Test Report
 
-**Backend — Vitest + Supertest (real Postgres on 5434) — actual `npm test -- --coverage` on 2026-12-13:**
+**Backend — Vitest + Supertest (disposable PostgreSQL 16) — actual `npm test -- --coverage` on 2026-12-13:**
 ```
  Test Files  4 passed (4)
       Tests  30 passed (30)
@@ -128,18 +130,18 @@ Local run on `http://localhost:5173` + `http://localhost:4000`:
   - src/modules/events/events.test.ts (9) — 401/403, 201 create, 409 duplicate, 200 update, 204 delete, upcoming, search
   - src/modules/bookings/bookings.test.ts (12) — 401, 201 decrement, 400 exceeds/invalid/past, concurrency 5/10 oversell guard, add-seats 200/403, GET /me isolation, cancel restore/double/owner/past
  % Coverage report from v8
- All files          |    79.6 |    70.99 |   86.95 |    79.6 |
+ All files          |    75.23 |     69.4 |    85.1 |   75.23 |
   - coverage stored in backend/coverage (HTML + lcov)
 ```
 
 **Frontend — Vitest + RTL + jsdom — actual `npm test` on 2026-12-13:**
 ```
  Test Files  5 passed (5)
-      Tests  9 passed (9)
-  - src/App.test.tsx (2) — nav renders
-  - src/components/EventCard.test.tsx (3) — disabled soldOut, disabled past, enabled + price/seats
-  - src/pages/Admin.test.tsx (1) — form + empty state
-  - src/pages/Events.test.tsx (1) — empty + search
+      Tests  12 passed (12)
+  - src/App.test.tsx (2) — navigation and guest access
+  - src/components/EventCard.test.tsx (4) — disabled soldOut, disabled past, price, seats, quantity validation and total
+  - src/pages/Admin.test.tsx (2) — empty state and adding seats
+  - src/pages/Events.test.tsx (2) — empty state, category search and reset
   - src/pages/MyBookings.test.tsx (2) — cancel enabled only confirmed+future, empty state
 ```
 
@@ -150,6 +152,12 @@ Local run on `http://localhost:5173` + `http://localhost:4000`:
 Latest runs on `feat/frontend` etc are **green** (see Actions tab).
 
 ## My AI Usage
+
+### Event dashboard redesign
+
+OpenAI Codex used the supplied [mobile design reference](https://cdn.dribbble.com/userupload/12015191/file/original-19e8bbf4b82f47ee2faf398f098b087e.jpg) to plan responsive layouts, wrote RTL tests before implementing the interactions, and checked the production build in Chromium. OpenAI image generation produced the four category illustrations. The app uses locally served Plus Jakarta Sans and Lucide icons.
+
+The first category filter implementation sent the previous selection. A failing interaction test caught the bug before browser review. Mobile screenshots then showed that wrapping the filter buttons left Clear alone on a third line. A three-column layout keeps that control alongside the categories on small screens.
 
 ### Tools Used
 - **UberCode Code with `beam-contributor` (free unlimited)** — primary builder (`feat/*`), `muse-spark-1.2-contributor` for initial plan
@@ -183,7 +191,7 @@ Optional per PDF — not yet configured. Plan: Vercel for `frontend/`, Render fo
 
 ## Limits & Next
 
-- No full e2e (Playwright) yet — RTL + Supertest cover critical paths; placeholders in `docs/screenshots/`
+- Browser checks were run locally. CI runs RTL and Supertest.
 - Admin edit is via modal (PUT /api/events/:id) with validation
 - Booking history joins `events.date_time` so Cancel respects `confirmed && eventDate > now`
 - CI is green on `feat/frontend` → next merge to `main`

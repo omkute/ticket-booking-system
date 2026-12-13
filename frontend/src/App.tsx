@@ -1,66 +1,52 @@
-import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { BrowserRouter, Routes, Route, Link, NavLink, Navigate, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { Compass, LayoutDashboard, LogOut, Ticket, Tickets } from "lucide-react";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+import Account from "./pages/Account";
 import Events from "./pages/Events";
 import MyBookings from "./pages/MyBookings";
 import Admin from "./pages/Admin";
 
-function Nav() {
-  const { user, logout } = useAuth();
-  return (
-    <motion.nav
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      className="sticky top-2 z-40 mx-2 mt-2 flex flex-wrap items-center gap-2 rounded-2xl bg-white/80 px-4 py-3 text-sm shadow-lg backdrop-blur sm:text-base"
-    >
-      <Link to="/" className="rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-1 font-bold text-white shadow-sm">
-        TicketBooking
-      </Link>
-      <Link to="/" className="rounded-full px-3 py-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600">Events</Link>
-      {user && <Link to="/bookings" className="rounded-full px-3 py-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600">My Bookings</Link>}
-      {user?.role === "admin" && <Link to="/admin" className="rounded-full px-3 py-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600">Admin</Link>}
-      <div className="ml-auto flex flex-wrap items-center gap-2">
-        {user ? (
-          <>
-            <span className="max-w-[160px] truncate rounded-full bg-slate-100 px-3 py-1.5 text-sm text-slate-700 sm:max-w-none">
-              {user.email} ({user.role})
-            </span>
-            <button onClick={logout} className="rounded-full border border-red-200 px-3 py-1.5 text-sm text-red-600 transition hover:bg-red-50">
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" className="rounded-full border border-indigo-200 px-3 py-1.5 text-sm text-indigo-600 transition hover:bg-indigo-50">Login</Link>
-            <Link to="/register" className="rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:from-indigo-700 hover:to-purple-700">Register</Link>
-          </>
-        )}
+function Workspace() {
+  const { user, token, logout } = useAuth();
+  const { pathname } = useLocation();
+  useEffect(() => { document.documentElement.scrollTop = 0; }, [pathname]);
+  const signedIn = user && token;
+  return <>
+    <header>
+      <div className="wrap flex items-center justify-between gap-3">
+        <Link className="brand" to="/"><Ticket className="-rotate-12" size={30}/>TicketBooking</Link>
+        {signedIn ? <>
+          <nav aria-label="Main">
+            <NavLink to="/"><Compass/>Events</NavLink>
+            <NavLink to="/bookings"><Tickets/>My Bookings</NavLink>
+            {user.role === "admin" && <NavLink to="/admin"><LayoutDashboard/>Admin</NavLink>}
+          </nav>
+          <div className="flex items-center gap-3">
+            <span className="hidden max-w-36 truncate sm:block">{user.name}</span>
+            <button className="outline-btn" aria-label="Logout" title="Logout" onClick={logout}><LogOut/></button>
+          </div>
+        </> : <Link className="outline-btn" to={pathname === "/register" ? "/login" : "/register"}>
+          {pathname === "/register" ? "Login" : "Register"}
+        </Link>}
       </div>
-    </motion.nav>
-  );
-}
-
-function Protected({ children }: { children: React.ReactNode }) {
-  const { token } = useAuth();
-  if (!token) return <Navigate to="/login" replace />;
-  return <>{children}</>;
+    </header>
+    <main className="wrap enter" key={pathname}>
+      <Routes>
+        {signedIn ? <>
+          <Route path="/" element={<Events />} />
+          <Route path="/bookings" element={<MyBookings />} />
+          {user.role === "admin" && <Route path="/admin" element={<Admin />} />}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </> : <>
+          <Route path="/register" element={<Account register />} />
+          <Route path="*" element={<Account />} />
+        </>}
+      </Routes>
+    </main>
+  </>;
 }
 
 export default function App() {
-  return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Nav />
-        <Routes>
-          <Route path="/" element={<Events />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/bookings" element={<Protected><MyBookings /></Protected>} />
-          <Route path="/admin" element={<Protected><Admin /></Protected>} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
-  );
+  return <AuthProvider><BrowserRouter><Workspace /></BrowserRouter></AuthProvider>;
 }
