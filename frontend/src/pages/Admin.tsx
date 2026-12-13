@@ -41,7 +41,7 @@ function Editor({ action, close, saved }: {
         saved("Available now: " + (data.seatsAvailable ?? event.seatsAvailable + seats) + " seats");
       } else {
         const payload = { ...fields, price: Number(fields.price), seatsAvailable: Number(fields.seatsAvailable),
-          dateTime: new Date(String(fields.dateTime)).toISOString() };
+          dateTime: event && fields.dateTime === localTime(event.dateTime) ? event.dateTime : new Date(String(fields.dateTime)).toISOString() };
         if (event) await api.put(url, payload);
         else await api.post(url, payload);
         saved(event ? "Event updated." : "Event created.");

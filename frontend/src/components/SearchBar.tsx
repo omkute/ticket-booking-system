@@ -16,7 +16,7 @@ export default function SearchBar({ onSearch }: { onSearch: (query: Filters) => 
   return <form onSubmit={e => { e.preventDefault(); onSearch(draft); }}>
     <div className="search">
       <Search className="ml-3"/>
-      <input aria-label="Filter name" placeholder="Search events by name" value={draft.name || ""}
+      <input aria-label="Filter name" placeholder="Search events" value={draft.name || ""}
         onChange={e => setDraft({ ...draft, name: e.target.value })}/>
       <button type="button" className="outline-btn" aria-label="Filters" aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}><SlidersHorizontal/><span className="hidden sm:inline">Filters</span></button>

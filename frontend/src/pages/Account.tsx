@@ -40,7 +40,7 @@ export default function Account({ register = false }) {
       {error && <p role="alert">{error}</p>}
       <button disabled={busy}>{busy ? "Please wait…" : register ? "Register" : "Login"}<ArrowRight/></button>
       <p>{register ? "Already registered? " : "New here? "}
-        <Link className="underline font-bold" to={register ? "/login" : "/register"}>{register ? "Login" : "Create an account"}</Link>
+        <Link className="underline font-bold" to={register ? "/login" : "/register"}>{register ? "Log in here" : "Create an account"}</Link>
       </p>
     </form>
   </section>;

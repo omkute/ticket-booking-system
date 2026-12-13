@@ -26,8 +26,8 @@ function Workspace() {
             <span className="hidden max-w-36 truncate sm:block">{user.name}</span>
             <button className="outline-btn" aria-label="Logout" title="Logout" onClick={logout}><LogOut/></button>
           </div>
-        </> : <Link className="outline-btn" to={pathname === "/login" ? "/register" : "/login"}>
-          {pathname === "/login" ? "Register" : "Login"}
+        </> : <Link className="outline-btn" to={pathname === "/register" ? "/login" : "/register"}>
+          {pathname === "/register" ? "Login" : "Register"}
         </Link>}
       </div>
     </header>

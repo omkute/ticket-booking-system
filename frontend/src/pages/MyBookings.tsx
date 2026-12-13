@@ -1,3 +1,5 @@
+import { schedule } from "../ui";
+import { Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 
@@ -48,45 +50,30 @@ export default function MyBookings() {
 
   function canCancel(b: Booking) {
     if (b.status !== "confirmed") return false;
-    if (!b.eventDateTime) return true; // fallback: allow if unknown (backend will validate)
+    if (!b.eventDateTime) return false;
     return new Date(b.eventDateTime) > new Date();
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white p-4">
-      <div className="mx-auto max-w-4xl">
-        <h2 className="mb-4 text-3xl font-bold tracking-tight text-slate-900">My Bookings</h2>
-      {error && <p className="text-red-600 text-sm mb-3 bg-red-50 border border-red-200 px-3 py-2 rounded" role="alert">{error}</p>}
-      {loading && <p className="text-gray-500">Loading bookings…</p>}
-      {!loading && bookings.length === 0 && !error && <p className="text-gray-500">No bookings yet.</p>}
-      {!loading && bookings.length > 0 && (
-        <div className="space-y-3">
-          {bookings.map((b) => {
-            const cancelDisabled = !canCancel(b) || cancelling === b.id;
-            return (
-              <div key={b.id} className="flex flex-col gap-2 rounded-3xl bg-white p-4 shadow-md ring-1 ring-slate-100 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="font-medium truncate">Booking {b.id.slice(0, 8)} • {b.tickets} tickets • ₹{b.totalPrice} {b.eventName ? `• ${b.eventName}` : ""}</p>
-                  <p className="text-sm text-gray-500">{b.status} • {new Date(b.bookedAt).toLocaleString()} {b.eventDateTime ? `• Event: ${new Date(b.eventDateTime).toLocaleString()}` : ""}</p>
-                </div>
-                {b.status === "confirmed" ? (
-                  <button
-                    onClick={() => cancel(b.id)}
-                    disabled={cancelDisabled}
-                    title={!canCancel(b) ? "Cannot cancel past or non-confirmed booking" : undefined}
-                    className={`px-3 py-1 rounded text-sm shrink-0 ${cancelDisabled ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-red-600 hover:bg-red-700 text-white"}`}
-                  >
-                    {cancelling === b.id ? "Cancelling…" : "Cancel"}
-                  </button>
-                ) : (
-                  <span className="text-sm text-gray-400 px-3 py-1">Cancelled</span>
-                )}
-              </div>
-            );
-          })}
+  return <>
+    <section className="hero"><p className="kicker">Tickets</p><h1>My Bookings</h1></section>
+    <div className="mt-6">
+      {error && <p role="alert">{error}</p>}
+      {loading && <p>Loading bookings…</p>}
+      {!loading && !bookings.length && !error && <p className="empty">No bookings yet.</p>}
+      {!loading && bookings.map(b => <article key={b.id} className="row enter">
+        <Ticket className="text-teal-700" />
+        <div className="details flex-1">
+          <p className="kicker">Booking {b.id.slice(0, 8)} · {b.status}</p>
+          <h3>{b.eventName || b.eventCode || "Event"}{b.eventCode && b.eventName ? " · " + b.eventCode : ""}</h3>
+          {b.eventDateTime && <p>{schedule(b.eventDateTime)}</p>}
+          <p><strong>{b.tickets} {b.tickets === 1 ? "ticket" : "tickets"} · ₹{b.totalPrice}</strong></p>
+          <p>Booked {schedule(b.bookedAt)}</p>
         </div>
-      )}
-      </div>
+        {b.status === "confirmed" ?
+          <button className="danger" disabled={!canCancel(b) || !!cancelling} onClick={() => cancel(b.id)}>
+            {cancelling === b.id ? "Cancelling…" : "Cancel"}
+          </button> : <span className="muted">Booking cancelled</span>}
+      </article>)}
     </div>
-  );
+  </>;
 }
