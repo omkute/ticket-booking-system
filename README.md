@@ -7,7 +7,7 @@ Full-stack Event Ticket Booking System — Incubyte Kata (REST + SPA).
 - **Frontend:** React 18, Vite 5, Tailwind 3, React Router 6, Axios
 - **Testing:** Vitest, Supertest, React Testing Library, jsdom (real Postgres via docker-compose)
 - **CI:** GitHub Actions (lint, typecheck, migrate, test, build with real Postgres service)
-- **CD:** Vercel (frontend), Render (backend) — optional, with approval
+- **CD:** One Vercel project for Vite and Express, with hosted PostgreSQL
 
 ## Setup
 
@@ -180,7 +180,16 @@ All AI sessions preserved verbatim in `prompts/` per assessment requirements (no
 
 ## Deployment
 
-Optional per PDF — not yet configured. Plan: Vercel for `frontend/`, Render for `backend/` with `DATABASE_URL` and `JWT_SECRET` env, after your approval.
+### One Vercel project
+
+Import the repository with **Root Directory** set to the repository root (`.`) and **Framework Preset** set to **Other**. Clear dashboard overrides for install, build and output. The root [vercel.json](vercel.json) installs both lockfiles, compiles Express and builds the Vite site with a same-origin API base. Vercel serves static files from `frontend/dist` and routes `/api/*` to the [Express function](api/index.mjs). React Router handles other paths. Local development still uses the existing Vite and Express commands.
+
+1. Provision hosted PostgreSQL. Set server-only `DATABASE_URL` (prefer the provider’s pooled URL) and a strong random `JWT_SECRET` in Vercel. Use separate credentials and databases for Preview and Production. No `VITE_API_URL` setting is needed.
+2. From a trusted shell with the target database URL exported as `DATABASE_URL`, run `npm ci --prefix backend` and `npm run migrate --prefix backend` before first use and when the schema changes. The database must support pgcrypto. The build never runs migrations or the destructive demo seed.
+3. Keep access restricted until public registration can no longer assign admin privileges. The current registration API accepts a client-supplied role.
+4. Deploy and check that `/api/health` returns `{"status":"ok"}`. Refresh `/bookings` directly and sign in to check database access. The health route alone does not query PostgreSQL.
+
+To smoke-test locally after installing both packages, run the build command from `vercel.json` at the repository root, then `node --test backend/tests/vercel.test.mjs`. This checks the compiled API and client without connecting to a database.
 
 ## PRs & Branches
 
