@@ -98,22 +98,28 @@ middleware: auth (JWT), requireAdmin, errorHandler, validation (zod)
 - `api/client.ts` — axios with JWT interceptor
 - `auth/AuthContext.tsx` — token/user in localStorage
 - `pages/Login, Register, Events (SearchBar + EventCard), MyBookings, Admin`
-- `components/EventCard` — Book disabled if `soldOut || past` (RTL tested)
-- `App.tsx` — BrowserRouter, Nav, Protected routes, responsive
+- `components/EventCard` — Book shows ₹price + Seats, disabled if `soldOut || past` (RTL tested)
+- `pages/Admin` — Add + Edit modal (PUT /api/events/:id) + Delete + Add-seats, loading/error/empty states
+- `pages/MyBookings` — Cancel disabled unless `confirmed && eventDate > now` (spec), joined with events
+- `pages/Events` — loading/error/empty, responsive grid `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`
+- `App.tsx` — BrowserRouter, Nav, Protected routes, responsive `flex-wrap`
 
 ## Screenshots
 
-> Screenshots will be added after deployment. Local run:
-> - `/` — Events dashboard with search
-> - `/login` — Login form
-> - `/bookings` — My Bookings with Cancel
-> - `/admin` — Add event, add seats, delete (admin only)
+Local run on `http://localhost:5173` + `http://localhost:4000`:
 
-(Place images in `docs/screenshots/` and link here for final submission.)
+| Route | Screenshot |
+|-------|------------|
+| `/` — Events dashboard with search | ![Events](docs/screenshots/events.png) |
+| `/login` — Login form | ![Login](docs/screenshots/login.png) |
+| `/bookings` — My Bookings with Cancel (disabled if past/cancelled) | ![MyBookings](docs/screenshots/bookings.png) |
+| `/admin` — Add / Edit modal / Delete / Add seats (admin) | ![Admin](docs/screenshots/admin.png) |
+
+> Placeholders generated via `docs/screenshots/*.png` (1200×750). Replace with live captures via Playwright if you run the stack locally.
 
 ## Test Report
 
-**Backend — Vitest + Supertest (real Postgres on 5434):**
+**Backend — Vitest + Supertest (real Postgres on 5434) — actual `npm test -- --coverage` on 2026-12-13:**
 ```
  Test Files  4 passed (4)
       Tests  30 passed (30)
@@ -121,15 +127,20 @@ middleware: auth (JWT), requireAdmin, errorHandler, validation (zod)
   - src/modules/auth/auth.test.ts (7) — register 201/409/400, login 200/401
   - src/modules/events/events.test.ts (9) — 401/403, 201 create, 409 duplicate, 200 update, 204 delete, upcoming, search
   - src/modules/bookings/bookings.test.ts (12) — 401, 201 decrement, 400 exceeds/invalid/past, concurrency 5/10 oversell guard, add-seats 200/403, GET /me isolation, cancel restore/double/owner/past
-Coverage ~80% (see backend/coverage)
+ % Coverage report from v8
+ All files          |    79.6 |    70.99 |   86.95 |    79.6 |
+  - coverage stored in backend/coverage (HTML + lcov)
 ```
 
-**Frontend — Vitest + RTL + jsdom:**
+**Frontend — Vitest + RTL + jsdom — actual `npm test` on 2026-12-13:**
 ```
- Test Files  2 passed (2)
-      Tests  4 passed (4)
-  - src/App.test.tsx — nav renders
-  - src/components/EventCard.test.tsx — disabled when sold out, disabled when past
+ Test Files  5 passed (5)
+      Tests  9 passed (9)
+  - src/App.test.tsx (2) — nav renders
+  - src/components/EventCard.test.tsx (3) — disabled soldOut, disabled past, enabled + price/seats
+  - src/pages/Admin.test.tsx (1) — form + empty state
+  - src/pages/Events.test.tsx (1) — empty + search
+  - src/pages/MyBookings.test.tsx (2) — cancel enabled only confirmed+future, empty state
 ```
 
 **CI:** GitHub Actions `CI` workflow runs on `pull_request` to `main`:
@@ -166,12 +177,13 @@ Optional per PDF — not yet configured. Plan: Vercel for `frontend/`, Render fo
 ## PRs & Branches
 
 - `main` protected, no direct commits
-- Feature branches: `chore/bootstrap`, `feat/auth`, `feat/events-crud`, `feat/booking`, `feat/frontend`
+- Feature branches: `chore/bootstrap`, `feat/auth`, `feat/events-crud`, `feat/booking`, `feat/frontend`, `feat/polish-docs`
 - Each slice follows RED→GREEN→REFACTOR with small commits
 - New PRs #4–#8 (after history rewrite) are green; old PRs #1–#3 closed due to rewritten history (base `main` changed)
 
 ## Limits & Next
 
-- No e2e tests yet (Supertest + RTL cover backend/frontend)
-- Admin UI handles add/update/delete/add-seats but not yet event update form (PUT via API works)
-- Screenshots pending final UI polish
+- No full e2e (Playwright) yet — RTL + Supertest cover critical paths; placeholders in `docs/screenshots/`
+- Admin edit is via modal (PUT /api/events/:id) with validation
+- Booking history joins `events.date_time` so Cancel respects `confirmed && eventDate > now`
+- CI is green on `feat/frontend` → next merge to `main`
