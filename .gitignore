@@ -9,3 +9,6 @@ prompts/*.pdf
 .vscode/
 .idea/
 tmp/
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
