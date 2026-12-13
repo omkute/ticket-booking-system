@@ -43,7 +43,7 @@ jobs:
       - run: npm run lint --if-present
       - run: npm run typecheck
       - run: npm run migrate
-      - run: npm test -- --coverage
+      - run: npm test
       - run: npm run build
 
   frontend:
@@ -61,5 +61,5 @@ jobs:
       - run: npm ci
       - run: npm run lint --if-present
       - run: npm run typecheck
-      - run: npm test -- --run 2>&1 | head -n 100
+      - run: npm test 2>&1 | head -n 100
       - run: npm run build
