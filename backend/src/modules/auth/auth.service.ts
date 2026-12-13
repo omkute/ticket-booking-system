@@ -3,6 +3,10 @@ import jwt from "jsonwebtoken";
 import { env } from "../../config/env.js";
 import * as userRepo from "./user.repository.js";
 
+function signToken(user: { id: string; email: string; role: string }) {
+  return jwt.sign({ id: user.id, email: user.email, role: user.role }, env.jwtSecret, { expiresIn: "7d" });
+}
+
 export async function register(data: { email: string; password: string; name: string; role?: string }) {
   const existing = await userRepo.findByEmail(data.email);
   if (existing) {
@@ -12,7 +16,7 @@ export async function register(data: { email: string; password: string; name: st
   }
   const hash = await bcrypt.hash(data.password, 10);
   const user = await userRepo.createUser({ email: data.email, password_hash: hash, name: data.name, role: data.role });
-  const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, env.jwtSecret, { expiresIn: "7d" });
+  const token = signToken(user);
   return { token, user: { id: user.id, email: user.email, name: user.name, role: user.role } };
 }
 
@@ -29,6 +33,6 @@ export async function login(data: { email: string; password: string }) {
     err.status = 401;
     throw err;
   }
-  const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, env.jwtSecret, { expiresIn: "7d" });
+  const token = signToken(user);
   return { token, user: { id: user.id, email: user.email, name: user.name, role: user.role } };
 }
