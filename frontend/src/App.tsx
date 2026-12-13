@@ -9,13 +9,13 @@ import Admin from "./pages/Admin";
 function Nav() {
   const { user, logout } = useAuth();
   return (
-    <nav className="bg-white shadow p-3 flex gap-4 items-center">
-      <Link to="/" className="font-bold">TicketBooking</Link>
-      <Link to="/">Events</Link>
-      {user && <Link to="/bookings">My Bookings</Link>}
-      {user?.role === "admin" && <Link to="/admin">Admin</Link>}
-      <div className="ml-auto flex gap-3 items-center">
-        {user ? (<><span className="text-sm">{user.email} ({user.role})</span><button onClick={logout} className="text-red-600 text-sm">Logout</button></>) : (<><Link to="/login" className="text-blue-600">Login</Link><Link to="/register" className="text-blue-600">Register</Link></>)}
+    <nav className="bg-white shadow p-3 flex flex-wrap gap-3 items-center text-sm sm:text-base">
+      <Link to="/" className="font-bold text-base">TicketBooking</Link>
+      <Link to="/" className="hover:text-blue-600">Events</Link>
+      {user && <Link to="/bookings" className="hover:text-blue-600">My Bookings</Link>}
+      {user?.role === "admin" && <Link to="/admin" className="hover:text-blue-600">Admin</Link>}
+      <div className="ml-auto flex gap-3 items-center flex-wrap">
+        {user ? (<><span className="text-sm truncate max-w-[160px] sm:max-w-none">{user.email} ({user.role})</span><button onClick={logout} className="text-red-600 text-sm border border-red-200 px-2 py-1 rounded hover:bg-red-50">Logout</button></>) : (<><Link to="/login" className="text-blue-600 border border-blue-200 px-2 py-1 rounded hover:bg-blue-50">Login</Link><Link to="/register" className="text-blue-600 border border-blue-200 px-2 py-1 rounded hover:bg-blue-50">Register</Link></>)}
       </div>
     </nav>
   );

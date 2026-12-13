@@ -10,7 +10,9 @@ export interface BookingRow {
   booked_at: string;
 }
 
-function mapRow(r: BookingRow & { event_code?: string; event_name?: string; event_date?: string }) {
+type JoinedRow = BookingRow & { event_date_time?: string; event_name?: string; event_code?: string };
+
+function mapRow(r: JoinedRow) {
   return {
     id: r.id,
     userId: r.user_id,
@@ -18,17 +20,26 @@ function mapRow(r: BookingRow & { event_code?: string; event_name?: string; even
     tickets: r.tickets,
     totalPrice: r.total_price,
     status: r.status,
-    bookedAt: r.booked_at
+    bookedAt: r.booked_at,
+    eventDateTime: r.event_date_time,
+    eventName: r.event_name,
+    eventCode: r.event_code
   };
 }
 
 export async function findById(id: string) {
-  const { rows } = await pool.query<BookingRow>("SELECT * FROM bookings WHERE id=$1", [id]);
+  const { rows } = await pool.query<JoinedRow>(
+    "SELECT b.*, e.date_time as event_date_time, e.name as event_name, e.event_code FROM bookings b LEFT JOIN events e ON e.id=b.event_id WHERE b.id=$1",
+    [id]
+  );
   return rows[0] ? mapRow(rows[0]) : null;
 }
 
 export async function findByUser(userId: string) {
-  const { rows } = await pool.query<BookingRow>("SELECT * FROM bookings WHERE user_id=$1 ORDER BY booked_at DESC", [userId]);
+  const { rows } = await pool.query<JoinedRow>(
+    "SELECT b.*, e.date_time as event_date_time, e.name as event_name, e.event_code FROM bookings b LEFT JOIN events e ON e.id=b.event_id WHERE b.user_id=$1 ORDER BY b.booked_at DESC",
+    [userId]
+  );
   return rows.map(mapRow);
 }
 
