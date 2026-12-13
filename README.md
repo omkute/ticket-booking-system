@@ -7,7 +7,7 @@ Full-stack Event Ticket Booking System — Incubyte Kata (REST + SPA).
 - **Frontend:** React 18, Vite 5, Tailwind 3, React Router 6, Axios
 - **Testing:** Vitest, Supertest, React Testing Library, jsdom (real Postgres via docker-compose)
 - **CI:** GitHub Actions (lint, typecheck, migrate, test, build with real Postgres service)
-- **CD:** One Vercel project for Vite and Express, with hosted PostgreSQL
+- **CD:** Two separate Vercel projects (`backend` Express + `ticket-booking-system-frontend` Vite), with hosted PostgreSQL
 
 ## Setup
 
@@ -43,7 +43,7 @@ npm run dev       # http://localhost:4000
 ```bash
 cd ../frontend
 cp .env.example .env
-# LOCAL_API_ORIGIN=http://localhost:4000 (standalone Vite proxy only)
+# VITE_API_URL=http://localhost:4000
 npm ci
 npm run dev       # http://localhost:5173
 ```
@@ -180,30 +180,28 @@ All AI sessions preserved verbatim in `prompts/` per assessment requirements (no
 
 ## Deployment
 
-### One Vercel project with two services
+### Two separate Vercel projects (`backend` and `ticket-booking-system-frontend`)
 
-Import the repository root (`.`) as one project. Remove dashboard overrides for framework, install, build and output so each service uses its own package and lockfile. The root [vercel.json](vercel.json) routes public requests in order.
+Deploy the backend and frontend as two independent Vercel projects from the same repository (no root `vercel.json`):
 
-| Service | Root | Public route | Handler |
+| Project | Root Directory | Framework Preset | Environment Variables |
 | --- | --- | --- | --- |
-| `backend` | `backend/` | `/api/*` | [Express](backend/src/app.ts) receives the original path, including `/api`. Protected endpoints still require a token. |
-| `frontend` | `frontend/` | All remaining paths | Vite serves static assets. The frontend service rewrites in [vercel.json](vercel.json) serve React Router deep links. Add new page paths there when adding routes. |
+| `backend` | `backend` | `Express` | `DATABASE_URL`, `JWT_SECRET` |
+| `ticket-booking-system-frontend` | `frontend` | `Vite` | `VITE_API_URL` (`https://<backend-project>.vercel.app`, no trailing slash) |
 
-Browser requests use same-origin `/api/...` URLs. There is no server-to-server request between these services, so no private binding is needed. PostgreSQL is a separate managed database.
+1. In both Vercel projects, leave **Override** switched **off** for Install Command, Build Command, and Output Directory so each preset uses the subfolder's own `package.json` and `package-lock.json`.
+2. Provision hosted PostgreSQL and set `DATABASE_URL` (prefer a pooled URL) and a strong random `JWT_SECRET` in the **`backend`** Vercel project. [backend/src/app.ts](backend/src/app.ts) exports the Express app as default for Vercel's Express preset.
+3. Set `VITE_API_URL` in the **`ticket-booking-system-frontend`** Vercel project to the deployed backend URL (do not hardcode it in source; [frontend/src/api/client.ts](frontend/src/api/client.ts) falls back to `http://localhost:4000` locally).
+4. From a trusted shell with the production `DATABASE_URL`, run `npm ci --prefix backend` and `npm run migrate --prefix backend` before first use and whenever the schema changes.
+5. Keep access restricted until public registration can no longer assign admin privileges.
+6. Redeploy both projects, then verify `https://<backend-project>.vercel.app/api/health` returns `{"status":"ok"}` and the frontend can register/log in against the backend.
 
-1. Provision hosted PostgreSQL. Set server-only `DATABASE_URL` (prefer the provider’s pooled URL) and a strong random `JWT_SECRET` in Vercel. Use separate credentials and databases for Preview and Production. No `VITE_API_URL` setting is needed.
-2. From a trusted shell with the target database URL exported as `DATABASE_URL`, run `npm ci --prefix backend` and `npm run migrate --prefix backend` before first use and when the schema changes. The database must support pgcrypto. The build never runs migrations or the destructive demo seed.
-3. Keep access restricted until public registration can no longer assign admin privileges. The current registration API accepts a client-supplied role.
-4. Deploy and check that `/api/health` returns `{"status":"ok"}`. Refresh `/bookings` directly and sign in to check database access. The health route alone does not query PostgreSQL.
-
-Run `vercel dev --local` from the root to exercise both services together without pulling remote settings. Provide local database and JWT settings in your shell or backend environment. Open the CLI's local URL and check the paths above. When running Vite separately, `LOCAL_API_ORIGIN` in `frontend/.env` can override the standalone API proxy target.
-
-After installing each package, test the compiled services from the repository root with:
+After installing each package, test the compiled entrypoints from the repository root with:
 
 ```bash
 npm run build --prefix backend
-npm run build --prefix frontend
-node --test backend/tests/vercel.test.mjs
+VITE_API_URL=https://backend.example.com npm run build --prefix frontend
+VITE_API_URL=https://backend.example.com node --test backend/tests/vercel.test.mjs
 ```
 
 ## PRs & Branches
