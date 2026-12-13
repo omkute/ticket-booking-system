@@ -43,7 +43,7 @@ npm run dev       # http://localhost:4000
 ```bash
 cd ../frontend
 cp .env.example .env
-# VITE_API_URL=http://localhost:4000
+# LOCAL_API_ORIGIN=http://localhost:4000 (standalone Vite proxy only)
 npm ci
 npm run dev       # http://localhost:5173
 ```
@@ -180,16 +180,31 @@ All AI sessions preserved verbatim in `prompts/` per assessment requirements (no
 
 ## Deployment
 
-### One Vercel project
+### One Vercel project with two services
 
-Import the repository with **Root Directory** set to the repository root (`.`) and **Framework Preset** set to **Other**. Clear dashboard overrides for install, build and output. The root [vercel.json](vercel.json) installs both lockfiles, compiles Express and builds the Vite site with a same-origin API base. Vercel serves static files from `frontend/dist` and routes `/api/*` to the [Express function](api/index.mjs). React Router handles other paths. Local development still uses the existing Vite and Express commands.
+Import the repository root (`.`) as one project. Remove dashboard overrides for framework, install, build and output so each service uses its own package and lockfile. The root [vercel.json](vercel.json) routes public requests in order.
+
+| Service | Root | Public route | Handler |
+| --- | --- | --- | --- |
+| `backend` | `backend/` | `/api/*` | [Express](backend/src/app.ts) receives the original path, including `/api`. Protected endpoints still require a token. |
+| `frontend` | `frontend/` | All remaining paths | Vite serves static assets. The frontend service rewrites in [vercel.json](vercel.json) serve React Router deep links. Add new page paths there when adding routes. |
+
+Browser requests use same-origin `/api/...` URLs. There is no server-to-server request between these services, so no private binding is needed. PostgreSQL is a separate managed database.
 
 1. Provision hosted PostgreSQL. Set server-only `DATABASE_URL` (prefer the provider’s pooled URL) and a strong random `JWT_SECRET` in Vercel. Use separate credentials and databases for Preview and Production. No `VITE_API_URL` setting is needed.
 2. From a trusted shell with the target database URL exported as `DATABASE_URL`, run `npm ci --prefix backend` and `npm run migrate --prefix backend` before first use and when the schema changes. The database must support pgcrypto. The build never runs migrations or the destructive demo seed.
 3. Keep access restricted until public registration can no longer assign admin privileges. The current registration API accepts a client-supplied role.
 4. Deploy and check that `/api/health` returns `{"status":"ok"}`. Refresh `/bookings` directly and sign in to check database access. The health route alone does not query PostgreSQL.
 
-To smoke-test locally after installing both packages, run the build command from `vercel.json` at the repository root, then `node --test backend/tests/vercel.test.mjs`. This checks the compiled API and client without connecting to a database.
+Run `vercel dev --local` from the root to exercise both services together without pulling remote settings. Provide local database and JWT settings in your shell or backend environment. Open the CLI's local URL and check the paths above. When running Vite separately, `LOCAL_API_ORIGIN` in `frontend/.env` can override the standalone API proxy target.
+
+After installing each package, test the compiled services from the repository root with:
+
+```bash
+npm run build --prefix backend
+npm run build --prefix frontend
+node --test backend/tests/vercel.test.mjs
+```
 
 ## PRs & Branches
 

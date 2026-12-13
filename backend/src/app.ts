@@ -25,3 +25,10 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+
+if (process.env.VERCEL && process.env.VERCEL_ENV !== "development" &&
+    (!process.env.DATABASE_URL || !process.env.JWT_SECRET)) {
+  throw new Error("Set DATABASE_URL and JWT_SECRET in Vercel before serving requests.");
+}
+
+export default createApp();

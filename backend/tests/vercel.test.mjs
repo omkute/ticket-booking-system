@@ -1,11 +1,11 @@
-// Run after compiling both projects with the Vercel build command.
+// Run after building both services.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import request from "supertest";
 
 test("the Vercel entry serves API paths without starting the local server", async () => {
-  const { default: app } = await import("../../api/index.mjs");
+  const { default: app } = await import("../dist/app.js");
   await request(app).get("/api/health").expect(200, { status: "ok" });
   await request(app).get("/api/bookings/me").expect(401);
 });
